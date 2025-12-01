@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql" 
+  url      = env("DATABASE_URL") 
+}
+
+// 1. Model: Kullanıcılar (Avukat)
+model User {
+  id          String   @id @default(uuid())
+  email       String   @unique
+  phoneNumber String?  
+  password    String
+  fullName    String?
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // İlişki: Bir avukatın birden fazla yazısı olabilir
+  posts       Post[]
+}
+
+// 2. Model: Blog Yazıları
+model Post {
+  id        String   @id @default(uuid())
+  
+  title     String
+  content   String
+  imageUrl  String?  
+  published Boolean  @default(false)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // İlişki: Yazar (User)
+  userId    String   
+  user      User     @relation(fields: [userId], references: [id])
+  
+  // İlişki: Kategori (Category)
+  categoryId String?  
+  category   Category? @relation(fields: [categoryId], references: [id])
+}
+
+// 3. Model: Kategoriler (Örn: Aile Hukuku, Ceza Hukuku)
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique // Aynı isimde iki kategori olmasın
+  isActive  Boolean  @default(true)
+  
+  // İlişki: Bu kategoriye ait yazılar
+  posts     Post[]
+}
+
+// 4. Model: İletişim Mesajları (Contact Form)
+model Message {
+  id             String   @id @default(uuid())
+  name           String
+  subject        String
+  phoneNumber    String   
+  email          String? 
+  messageContent String
+  
+  isRead         Boolean  @default(false) // Okundu/Okunmadı bilgisi
+  createdAt      DateTime @default(now()) 
+}
